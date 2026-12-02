@@ -1,0 +1,12 @@
+/* ---------- user suggestions ---------- */
+.sug-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.sug-cat { height: 44px; border-radius: 13px; border: 1px solid var(--hair); background: #fff; font-weight: 800; font-size: 14px; color: var(--ink); transition: transform .3s var(--spring), border-color .3s, background .3s; }
+.sug-cat:active { transform: scale(.95); }
+.sug-cat.on { border-color: transparent; background: var(--ink); color: var(--paper); }
+.sug-ta { width: 100%; min-height: 96px; resize: vertical; border-radius: 15px; border: 1px solid var(--hair); background: #fff; padding: 13px 14px; font: inherit; font-size: 15px; line-height: 1.5; outline: none; }
+.sug-ta:focus { border-color: var(--ink); }
+.sug-msg { font-size: 13px; font-weight: 700; color: var(--muted); min-height: 18px; margin: 8px 2px 0; }
+.sug-msg.ok { color: #0E8F6E; }
+.sug-go { height: 50px; width: 100%; margin-top: 10px; border-radius: 15px; border: 0; background: var(--holo-lin); background-size: 200% 100%; animation: slide 3s linear infinite; color: var(--ink); font-weight: 900; font-size: 15px; transition: transform .3s var(--spring); }
+.sug-go:active { transform: scale(.97); }
+.sug-go:disabled { opacity: .5; }

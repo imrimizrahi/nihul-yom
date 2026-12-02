@@ -273,12 +273,20 @@ rep("    $('vHome').hidden = v !== 'home'; $('vAcc').hidden = v !== 'acc';",
     "    $('vHome').hidden = v !== 'home'; $('vAcc').hidden = v !== 'acc'; { const va = $('vAdmin'); if (va) va.hidden = v !== 'admin'; }\n    $('tabbar').style.setProperty('--ti', v === 'admin' ? 2 : v === 'acc' ? 1 : 0);")
 rep("    } else build('');\n    sfx.whoosh();",
     "    } else if (v === 'admin') { paintAdmin(); loadAdmin(); } else build('');\n    sfx.whoosh();")
-# reveal the admin tab for the owner when the gate opens
+# reveal the admin tab (owner + granted admins) and the suggestions box when the gate opens
 rep("  function paintLogout() { const b = $('logout'); if (b) b.hidden = !sbUser; }",
-    "  function paintLogout() { const b = $('logout'); if (b) b.hidden = !sbUser; const a = $('tbAdmin'); if (a) { a.hidden = !isAdmin(); $('tabbar').classList.toggle('adm3', isAdmin()); } }")
+    "  function paintLogout() { const b = $('logout'); if (b) b.hidden = !sbUser; if (typeof admBoot === 'function') admBoot(); if (typeof paintSuggest === 'function') paintSuggest(); }")
 # the admin script
 rep('  // ---------- admin (owner only) ----------' if False else '  // ---------- change password ----------',
     (A / 'admin.js').read_text(encoding='utf-8').replace('__OWNER_IDS__', repr(OWNER_IDS)) + '\n  // ---------- change password ----------')
+
+# ---------- user suggestions (everyone except the owner) ----------
+G = ROOT / 'tools' / 'suggest'
+rep('</style>', (G / 'suggest.css').read_text(encoding='utf-8') + '</style>')
+rep('    <section class="sec">\n      <div class="sechead"><h2>שינוי סיסמה</h2>',
+    (G / 'suggest.html').read_text(encoding='utf-8') + '    <section class="sec">\n      <div class="sechead"><h2>שינוי סיסמה</h2>')
+rep('  // ---------- change password ----------',
+    (G / 'suggest.js').read_text(encoding='utf-8').replace('__OWNER_IDS__', repr(OWNER_IDS)) + '\n  // ---------- change password ----------')
 
 (ROOT / 'index.html').write_text(s, encoding='utf-8')
 print('wrote index.html', len(s))

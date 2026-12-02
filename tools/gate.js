@@ -46,13 +46,13 @@
       [...$('gForm').children].forEach((c) => { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; });
     }
     function fail(msg) { $('gErr').textContent = msg; const c = g.querySelector('.g-card'); c.classList.remove('shk'); void c.offsetWidth; c.classList.add('shk'); sfx.untick(); try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (e) {} }
-    const sentSignup = (em) => { lastMail = em; show('sent', { title: 'בדוק את המייל', sub: 'שלחנו קישור אישור ל־' + em + '. לוחצים עליו, ואז חוזרים לכאן ונכנסים עם המייל והסיסמה. לא הגיע? בדוק גם בספאם.', resend: true }); sfx.done && sfx.done(); };
+    const sentSignup = (em) => { lastMail = em; show('sent', { title: 'הבקשה נשלחה', sub: 'נרשמת בהצלחה. הכניסה נפתחת אחרי אישור. אם השתמשת במייל אמיתי, שלחנו גם קישור אישור ל־' + em + ' שאפשר ללחוץ עליו. אחר כך נכנסים עם המייל והסיסמה.', resend: true }); sfx.done && sfx.done(); };
     async function signIn(id, pass) {
       const email = id.toLowerCase();
       const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
       if (error) {
         if (netErr(error)) return fail('אין חיבור לאינטרנט. נסה שוב');
-        if (/confirm/i.test(error.message || '')) { lastMail = email; return show('sent', { title: 'עוד לא אישרת את המייל', sub: 'פתח את המייל ששלחנו ל־' + email + ' ולחץ על הקישור. אפשר לשלוח אותו שוב.', resend: true }); }
+        if (/confirm/i.test(error.message || '')) { lastMail = email; return show('sent', { title: 'ממתין לאישור', sub: 'החשבון שלך נרשם ומחכה לאישור כניסה. אם השתמשת במייל אמיתי אפשר גם ללחוץ על הקישור ששלחנו ל־' + email + '.', resend: true }); }
         return fail('המייל או הסיסמה לא נכונים');
       }
       sbUser = data.user; authRec = userRec(sbUser); open();

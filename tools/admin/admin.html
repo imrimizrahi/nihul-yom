@@ -3,13 +3,50 @@
       <div class="acc-av adm" aria-hidden="true"><i></i><span>★</span></div>
       <div class="acc-id"><div class="eyebrow mono"><span>ניהול</span></div><h1 class="acc-name">ניהול</h1><span class="acc-phone mono" id="admCount"></span></div>
     </header>
-    <section class="nums">
-      <div class="num"><b id="admTotal">0</b><span>משתמשים רשומים</span></div>
-      <div class="num"><b id="admActive">0</b><span>נכנסו ב־7 ימים</span></div>
-    </section>
-    <section class="sec">
-      <div class="sechead"><h2>המשתמשים</h2><span class="count mono">USERS</span></div>
-      <p class="acc-note">סיסמאות שמורות מוצפנות ואי אפשר לראות אותן. אפשר לאפס סיסמה, להיכנס בתור משתמש, או למחוק.</p>
-      <div class="adm-list" id="admList"></div>
-    </section>
+
+    <div class="adm-seg" role="tablist">
+      <span class="adm-seg-ind" aria-hidden="true"></span>
+      <button class="adm-seg-b on" data-seg="approve" role="tab">אישור משתמשים<span class="adm-badge" id="admApBadge" hidden>0</span></button>
+      <button class="adm-seg-b" data-seg="manage" role="tab">ניהול משתמשים</button>
+    </div>
+
+    <!-- APPROVE -->
+    <div class="adm-pane" id="admPaneApprove">
+      <section class="sec">
+        <div class="sechead"><h2>ממתינים לאישור</h2><span class="count mono" id="admWaitN">0</span></div>
+        <p class="acc-note">מי שנרשם ועדיין לא אישרת. אישור פותח לו את הכניסה לאפליקציה.</p>
+        <div class="adm-list" id="admWaitList"></div>
+      </section>
+      <section class="sec">
+        <div class="sechead"><h2>הצעות מהמשתמשים</h2><span class="count mono" id="admSugN">0</span></div>
+        <p class="acc-note">הצעות לתיקון, שימור, שיפור או הוספה ששלחו לך משתמשים.</p>
+        <div class="adm-sugs" id="admSugList"></div>
+      </section>
+    </div>
+
+    <!-- MANAGE -->
+    <div class="adm-pane" id="admPaneManage" hidden>
+      <section class="nums">
+        <div class="num"><b id="admTotal">0</b><span>משתמשים רשומים</span></div>
+        <div class="num"><b id="admActive">0</b><span>נכנסו ב־7 ימים</span></div>
+      </section>
+      <label class="adm-search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="admSearch" type="search" placeholder="חיפוש לפי שם או מייל" autocomplete="off"></label>
+      <section class="sec">
+        <div class="sechead"><h2>המשתמשים</h2><span class="count mono">USERS</span></div>
+        <div class="adm-list" id="admList"></div>
+      </section>
+      <section class="sec" id="admAdminsSec" hidden>
+        <div class="sechead"><h2>מנהלים</h2><span class="count mono">ADMINS</span></div>
+        <p class="acc-note">מנהל יכול לאשר, לאפס ולמחוק משתמשים. רק אתה הבעלים הקבוע, ואי אפשר להוריד אותך.</p>
+        <div class="adm-list adm-admins" id="admAdminList"></div>
+      </section>
+    </div>
+
+    <!-- PEEK MODAL -->
+    <div class="adm-modal" id="admModal" hidden>
+      <div class="adm-sheet" role="dialog" aria-modal="true">
+        <button class="adm-x" id="admModalX" aria-label="סגירה"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="adm-sheet-body" id="admModalBody"></div>
+      </div>
+    </div>
   </div>
