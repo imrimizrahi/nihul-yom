@@ -972,7 +972,7 @@ body.acc-view .stage { display: none; }
   const maskWord = (txt, dl) => '<span class="mask"><span style="--dl:' + dl + 's">' + esc(txt) + '</span></span>';
 
   let goals = clone(DEFAULT_GOALS);
-  let plans = {}, rem = {};
+  let plans = {}, rem = {}, sawSettings = false;
   let log = {};
   let selected = todayKey();
   let lastToday = selected;
@@ -1341,7 +1341,7 @@ body.acc-view .stage { display: none; }
       (prim[m] ? prim[m] + (prim[m] === 1 ? ' תרגיל' : ' תרגילים') : '') + (sec[m] ? '<small>' + (prim[m] ? ' · ' : '') + sec[m] + ' עזר</small>' : '') + '</span></li>').join('') +
       '</ul><p class="mnote">המספר הוא כמה תרגילים עובדים על השריר כשריר ראשי. "עזר" הוא תרגיל שהשריר עוזר בו.</p></div>';
   }
-  const REST = 30;
+  const REST = 90;  // דקה וחצי — the recommended rest between sets
   const restOf = (pid) => { const r = plans._rest && plans._rest[pid], p = progOf(); return typeof r === 'number' && r >= 10 && r <= 300 ? r : p && p.rest >= 10 && p.rest <= 300 ? p.rest : REST; };
   const wk = { open: false, gid: null, title: '', items: [], i: 0, done: [], mode: 'set', end: 0, total: 0, raf: 0, t0: 0, lock: null, last: -1 };
   const nSets = (it) => EX[it.key].cardio ? 1 : (parseInt(it.sets, 10) || 3);
@@ -1464,7 +1464,7 @@ body.acc-view .stage { display: none; }
     startTimer('rest', restOf(wk.pid));
   }
   function restOver() {
-    sfx.restEnd(); try { navigator.vibrate && navigator.vibrate([60, 60, 60]); } catch (e) {}
+    sfx.restEnd(); try { navigator.vibrate && navigator.vibrate([150, 80, 150, 80, 350]); } catch (e) {}
     wk.mode = 'set';
     if (wk.done[wk.i] >= nSets(wk.items[wk.i]) && wk.i < wk.items.length - 1) { wk.i++; showEx(); } else paintWk();
     if (!wk.open) island.restDone();
@@ -1589,7 +1589,7 @@ body.acc-view .stage { display: none; }
       snap.docs.forEach((d) => {
         const b = clone(d.data() || {});
         if (d.id === 'auth') { if (b && b.hash && !pending('auth') && JSON.stringify(b) !== JSON.stringify(authRec)) setAuthRec(b); }
-        else if (d.id === 'settings') { g = b.goals; sp = b.plans && typeof b.plans === 'object' ? b.plans : {}; sr = b.rem && typeof b.rem === 'object' ? b.rem : {}; if (Array.isArray(g) && b.ov !== 3) { g = migrateGoals(g); fixOrder = true; } }
+        else if (d.id === 'settings') { sawSettings = true; g = b.goals; sp = b.plans && typeof b.plans === 'object' ? b.plans : {}; sr = b.rem && typeof b.rem === 'object' ? b.rem : {}; if (Array.isArray(g) && b.ov !== 3) { g = migrateGoals(g); fixOrder = true; } }
         else if (d.id.startsWith('m-')) { if (pending(d.id)) keepLocal(d.id.slice(2)); else Object.assign(newLog, b.days || {}); }
       });
       Object.keys(writers).forEach((id) => { if (id.startsWith('m-') && pending(id)) keepLocal(id.slice(2)); });
@@ -1707,7 +1707,7 @@ body.acc-view .stage { display: none; }
     boom: () => { tone(80, 0, 1.4, 'sine', .55, 28); noise(0, .9, .14, 800); [523, 784, 1047, 1568, 2093].forEach((f, i) => tone(f, .25 + i * .07, 1.2, 'triangle', .05)); tone(200, .2, 1.5, 'sawtooth', .03, 1600); },
     whoosh: () => { noise(0, .35, .05, 1200); },
     tick3: () => { tone(1200, 0, .08, 'sine', .08); },
-    restEnd: () => { [880, 880, 1320].forEach((f, i) => tone(f, i * .18, i === 2 ? .45 : .12, 'square', .06)); },
+    restEnd: () => { for (let c = 0; c < 3; c++) { const b = c * .34; tone(988, b, .14, 'square', .11); tone(1319, b + .16, .18, 'square', .11); } tone(660, 0, 1.0, 'sine', .05, 40); },
   };
   function paintSound() { $('sound').innerHTML = soundOn ? SPK_ON : SPK_OFF; $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').setAttribute('aria-label', soundOn ? 'השתקת צלילים' : 'הפעלת צלילים'); }
   $('sound').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem(LS_SOUND, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); if (soundOn) sfx.thump(); });
@@ -1928,7 +1928,7 @@ body.acc-view .stage { display: none; }
     const used = new Set(pl.items.map((x) => x.key));
     const pool = Object.keys(EX).filter((k) => !used.has(k) && (pl.id === 'abs' ? (worksOf(k)[0].some((m) => m === 'abs' || m === 'obliques')) : true));
     const rs = restOf(pl.id);
-    return '<ol class="plan editing"><li class="pe pe-rest" style="--n:0"><span class="pn">מנוחה בין סטים<small>כמה זמן הטיימר סופר אחרי כל סט</small></span><span></span><div class="pe-c"><span class="stp"><button type="button" data-pe="rest-" data-pid="' + pl.id + '"' + (rs <= 15 ? ' disabled' : '') + ' aria-label="פחות מנוחה">−</button><span class="v"><b>' + (rs >= 60 ? Math.floor(rs / 60) + ':' + pad(rs % 60) : rs) + '</b><small>' + (rs >= 60 ? 'דקות' : 'שניות') + '</small></span><button type="button" data-pe="rest+" data-pid="' + pl.id + '"' + (rs >= 180 ? ' disabled' : '') + ' aria-label="עוד מנוחה">+</button></span><span class="rest-q">' + [30, 45, 60, 90, 120].map((v) => '<button type="button" data-pe="restset" data-pid="' + pl.id + '" data-x="' + v + '" class="' + (v === rs ? 'on' : '') + '">' + (v >= 60 ? (v % 60 ? Math.floor(v / 60) + ':' + pad(v % 60) : v / 60 + '′') : v + '″') + '</button>').join('') + '</span></div></li>' + pl.items.map((x, xi) => {
+    return '<ol class="plan editing"><li class="pe pe-rest" style="--n:0"><span class="pn">מנוחה בין סטים<small>כמה זמן הטיימר סופר אחרי כל סט</small></span><span></span><div class="pe-c"><span class="stp"><button type="button" data-pe="rest-" data-pid="' + pl.id + '"' + (rs <= 15 ? ' disabled' : '') + ' aria-label="פחות מנוחה">−</button><span class="v"><b>' + (rs >= 60 ? Math.floor(rs / 60) + ':' + pad(rs % 60) : rs) + '</b><small>' + (rs >= 60 ? 'דקות' : 'שניות') + '</small></span><button type="button" data-pe="rest+" data-pid="' + pl.id + '"' + (rs >= 180 ? ' disabled' : '') + ' aria-label="עוד מנוחה">+</button></span><span class="rest-q">' + [30, 45, 60, 90, 120].map((v) => '<button type="button" data-pe="restset" data-pid="' + pl.id + '" data-x="' + v + '" class="' + (v === rs ? 'on ' : '') + (v === 90 ? 'rec' : '') + '">' + (v >= 60 ? (v % 60 ? Math.floor(v / 60) + ':' + pad(v % 60) : v / 60 + '′') : v + '″') + (v === 90 ? '<i class="rec-dot" aria-hidden="true"></i>' : '') + '</button>').join('') + '</span>' + (rs === 90 ? '' : '<small class="rec-note">💡 דקה וחצי (90 שנ׳) היא המנוחה הכי מומלצת לרוב האימונים</small>') + '</div></li>' + pl.items.map((x, xi) => {
       const p = parseSets(x.sets), rk = repKind(x.key);
       const attr = ' data-pid="' + pl.id + '" data-x="' + xi + '"';
       return '<li class="pe" style="--n:' + xi + '"><span class="pn">' + esc(x.name) + '<small>' + esc(musclesLine(x.key)) + '</small></span>' +

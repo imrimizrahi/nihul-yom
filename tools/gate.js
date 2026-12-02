@@ -21,7 +21,7 @@
     function open() {
       try { sessionStorage.setItem(SES_KEY, '1'); localStorage.setItem(KNOWN_LS, '1'); if ($('gRem').checked) localStorage.setItem(REM_LS, '1'); else localStorage.removeItem(REM_LS); } catch (e) {}
       if (FROM_LINK) try { history.replaceState(null, '', SITE); } catch (e) {}
-      paintLogout(); initStore(); paintPush(); if (storeSettled) coachCheck(); else settleWaiters.push(coachCheck);
+      paintLogout(); initStore(); paintPush(); armAutoPush(); if (storeSettled) coachCheck(); else settleWaiters.push(coachCheck);
       if (g.hidden) { g.remove(); onOpen(); return; }
       sfx.boom(); try { navigator.vibrate && navigator.vibrate([20, 40, 60]); } catch (e) {}
       g.classList.add('out'); onOpen();

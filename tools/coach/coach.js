@@ -9,8 +9,22 @@
   const CO_LEVEL = [['none', '🌱', 'אף פעם לא התאמנתי', 'מתחילים מאפס, וזה מעולה'], ['past', '↩️', 'התאמנתי בעבר', 'אבל לא בתקופה האחרונה'], ['some', '📈', 'מתאמן פחות משנה', 'יש בסיס, רוצה להתקדם'], ['exp', '⚡', 'מתאמן יותר משנה', 'מכיר את התרגילים']];
   const CO_CARDIO = [['none', '🛋️', 'כמעט לא', 'לא עושה ספורט בדרך כלל'], ['sometimes', '🚶', 'מדי פעם', 'הליכה, ריצה או משחק פה ושם'], ['regular', '🏃', 'באופן קבוע', 'ריצה או ספורט כמה פעמים בשבוע']];
   const CO_WHERE = [['gym', '🏢', 'בחדר כושר', 'מכונות, כבלים ומשקולות'], ['home', '🏠', 'בבית', 'משקולות יד, מוט מתח ומשקל גוף']];
+  // daily habits a new user can track (besides the workout) — nothing tied to a religion or a gender
+  const CO_HABITS = [
+    ['teeth', '🪥', 'צחצוח שיניים בוקר', 'צחצוח שיניים', 'בוקר', 'tooth'],
+    ['water', '💧', 'שתיית מים', 'שתיית מים', '', 'drop'],
+    ['run', '🏃', 'ריצה / הליכה', 'ריצה', '', 'bolt'],
+    ['abs', '🔥', 'אימון בטן', 'אימון בטן', '', 'flame'],
+    ['read', '📖', 'קריאה / לימוד', 'קריאה', '', 'book'],
+    ['calm', '🧘', 'דקה של שקט', 'דקה של שקט', '', 'star'],
+    ['teethPm', '🌙', 'צחצוח שיניים ערב', 'צחצוח שיניים', 'ערב', 'tooth'],
+  ];
+  const DEF_HABITS = ['teeth', 'water', 'abs'];
+  const mkGoal = (h, color) => ({ id: h[0], name: h[3], detail: h[4], slots: [''], days: ALL.slice(), color: ((color % 6) + 6) % 6, icon: h[5] });
+  // a neutral starting set, so a brand-new account never inherits the owner's personal goals
+  const NEUTRAL_GOALS = () => [mkGoal(CO_HABITS[0], 3), mkGoal(CO_HABITS[1], 4), { id: 'strength', name: 'אימון כוח', detail: '', slots: [''], days: [0, 1, 2, 3, 4], color: 0, icon: 'dumbbell' }, mkGoal(CO_HABITS[3], 5)];
   const lbl = (arr, v) => (arr.find((x) => x[0] === v) || [, , v])[2];
-  const co = { step: 0, a: {}, res: null, mode: 'new', busy: false };
+  const co = { step: 0, a: {}, res: null, mode: 'new', busy: false, fresh: false, baseLen: 8 };
   const CO_STEPS = ['goal', 'body', 'level', 'cardio', 'days', 'where', 'injuries', 'build'];
   const optsHtml = (arr, key) => '<div class="co-opts">' + arr.map((o, i) => '<button type="button" class="co-opt' + (co.a[key] === o[0] ? ' on' : '') + '" data-q="' + key + '" data-v="' + o[0] + '" style="--s:' + i + '"><span class="em">' + o[1] + '</span><span><b>' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></span></button>').join('') + '</div>';
   const numF = (id, label, ph, v) => '<label class="g-f"><span>' + label + '</span><input id="' + id + '" type="number" inputmode="decimal" dir="ltr" placeholder="' + ph + '" value="' + (v == null ? '' : esc(v)) + '"></label>';
@@ -20,8 +34,8 @@
     $('coBar').style.setProperty('--p', Math.round((co.step + (st === 'result' ? 1 : 0)) / (CO_STEPS.length - 1) * 100) + '%');
     $('coBack').disabled = co.step === 0 || st === 'build';
     $('coSkip').textContent = co.mode === 'new' ? 'אחר כך' : 'ביטול';
-    let h = '', n = co.step + 1;
-    const head = (q, sub) => '<span class="co-k">שאלה ' + n + ' מתוך 7</span><h2 class="co-q">' + q + '</h2>' + (sub ? '<p class="co-h">' + sub + '</p>' : '');
+    let h = '', n = co.step + 1, total = CO_STEPS.indexOf('build');
+    const head = (q, sub) => '<span class="co-k">שאלה ' + n + ' מתוך ' + total + '</span><h2 class="co-q">' + q + '</h2>' + (sub ? '<p class="co-h">' + sub + '</p>' : '');
     if (st === 'goal') h = head((co.mode === 'new' && authRec && authRec.name ? esc(authRec.name) + ', ' : '') + 'מה <span class="holo">המטרה</span> שלך?', 'נבנה לך תוכנית אימון אישית. לוקח פחות מדקה.') + optsHtml(CO_GOALS, 'goal');
     else if (st === 'body') h = head('קצת <span class="holo">עליך</span>', 'כדי להתאים את העומס. אפשר לדלג על מה שלא בא לך למלא.') +
       '<div class="co-seg"><button type="button" class="co-chip' + (A.sex !== 'f' ? ' on' : '') + '" data-sex="m">גבר</button><button type="button" class="co-chip' + (A.sex === 'f' ? ' on' : '') + '" data-sex="f">אישה</button></div>' +
@@ -35,7 +49,12 @@
         '<div class="co-days">' + DAYN.map((d, i) => '<button type="button" class="co-chip' + (A.days.includes(i) ? ' on' : '') + '" data-day="' + i + '" aria-label="' + DAYL[i] + '">' + d + '</button>').join('') + '</div>' +
         '<p class="co-h" id="coDaysN" style="text-align:center;margin:0"></p><button type="button" class="g-go co-go" id="coNext">המשך</button>';
     } else if (st === 'where') h = head('איפה <span class="holo">מתאמנים?</span>') + optsHtml(CO_WHERE, 'where');
-    else if (st === 'injuries') h = head('יש <span class="holo">פציעה</span> או מגבלה?', 'למשל כאב בגב התחתון או בברך. אם אין, פשוט ממשיכים.') +
+    else if (st === 'habits') {
+      if (!Array.isArray(A.habits)) A.habits = DEF_HABITS.slice();
+      h = head('על מה עוד <span class="holo">לעקוב</span> כל יום?', 'חוץ מהאימון. בוחרים כמה שרוצים, ואפשר להוסיף או להסיר אחר כך ממסך הבית.') +
+        '<div class="co-opts">' + CO_HABITS.map((o, i) => '<button type="button" class="co-opt' + (A.habits.includes(o[0]) ? ' on' : '') + '" data-hab="' + o[0] + '" style="--s:' + i + '"><span class="em">' + o[1] + '</span><span><b>' + esc(o[2]) + '</b></span></button>').join('') + '</div>' +
+        '<button type="button" class="g-go co-go" id="coNext">המשך</button>';
+    } else if (st === 'injuries') h = head('יש <span class="holo">פציעה</span> או מגבלה?', 'למשל כאב בגב התחתון או בברך. אם אין, פשוט ממשיכים.') +
       '<textarea class="co-ta" id="coInj" maxlength="200" placeholder="אין">' + esc(A.injuries || '') + '</textarea><button type="button" class="g-go co-go" id="coNext">תבנה לי תוכנית</button>';
     else if (st === 'build') h = '<div class="co-load"><div class="co-orb"></div><b>בונה לך תוכנית…</b><span id="coLoadT">מתאים תרגילים למטרה שלך</span></div>';
     else if (st === 'result') {
@@ -80,13 +99,24 @@
     } finally { clearInterval(tt); co.busy = false; }
   }
   function coSave() {
-    const r = co.res, A = co.a, w = {}, order = [];
+    const r = co.res, A = co.a, w = {}, order = [], sdays = A.days.slice().sort();
     r.workouts.forEach((x, i) => { const id = 'P' + (i + 1); order.push(id); w[id] = { title: String(x.title).slice(0, 40), items: x.items.filter((it) => Array.isArray(it) && EX[it[0]]).map((it) => [it[0], String(it[1])]) }; });
     const keep = {}; Object.keys(plans).forEach((k) => { if (!/^P\d+$/.test(k) && k !== '_prog') keep[k] = plans[k]; });
     if (keep._rest) { keep._rest = Object.assign({}, keep._rest); Object.keys(keep._rest).forEach((k) => { if (/^P\d+$/.test(k)) delete keep._rest[k]; }); }
-    plans = Object.assign(keep, { _prog: { w, order, days: A.days.slice().sort(), start: todayKey(), rest: r.rest, title: r.title, why: r.why, src: r.source || '', answers: A, made: Date.now() } });
-    const sg = goals.find((g) => g.id === 'strength');
-    if (sg) sg.days = A.days.slice().sort(); else goals.push({ id: 'strength', name: 'אימון כוח', detail: '', slots: [''], days: A.days.slice().sort(), color: 0, icon: 'dumbbell' });
+    plans = Object.assign(keep, { _prog: { w, order, days: sdays, start: todayKey(), rest: r.rest, title: r.title, why: r.why, src: r.source || '', answers: A, made: Date.now() } });
+    const strengthGoal = () => ({ id: 'strength', name: 'אימון כוח', detail: '', slots: [''], days: sdays, color: 0, icon: 'dumbbell' });
+    if (co.fresh) {
+      // a brand-new account: build the daily goals from what the person chose, plus their workout — never copied from anyone else
+      const picked = (Array.isArray(A.habits) && A.habits.length ? A.habits : DEF_HABITS).filter((id) => id !== 'strength');
+      const ng = []; let c = 1;
+      CO_HABITS.forEach((h) => { if (picked.includes(h[0])) ng.push(mkGoal(h, c++)); });
+      const ai = ng.findIndex((g) => g.id === 'abs');
+      if (ai >= 0) ng.splice(ai, 0, strengthGoal()); else ng.push(strengthGoal());
+      goals = ng;
+    } else {
+      const sg = goals.find((g) => g.id === 'strength');
+      if (sg) sg.days = sdays; else goals.push(strengthGoal());
+    }
     saveGoals(); build('');
     if (!$('vAcc').hidden) paintProg();
     sfx.boom && sfx.boom(); try { navigator.vibrate && navigator.vibrate([20, 40, 60]); } catch (e) {}
@@ -95,15 +125,24 @@
   }
   function coOpen(mode) {
     const p = progOf();
-    co.mode = mode || 'new'; co.a = Object.assign({}, p && p.answers || {}); co.res = null; co.step = 0; CO_STEPS.length = 8;
+    co.mode = mode || 'new';
+    co.fresh = co.mode === 'new' && !p && !isOwner();
+    co.a = Object.assign({}, p && p.answers || {}); co.res = null; co.step = 0;
+    CO_STEPS.length = 0;
+    ['goal', 'body', 'level', 'cardio', 'days', 'where'].forEach((x) => CO_STEPS.push(x));
+    if (co.fresh) CO_STEPS.push('habits');
+    CO_STEPS.push('injuries', 'build');
+    co.baseLen = CO_STEPS.length;
     const el = $('coach'); el.classList.remove('out'); el.hidden = false; coPaint(1);
   }
   function coClose() { const el = $('coach'); el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 460); }
-  $('coBack').addEventListener('click', () => { if (CO_STEPS[co.step] === 'result') { co.step = CO_STEPS.indexOf('injuries'); CO_STEPS.length = 8; coPaint(-1); } else coGo(-1); });
+  $('coBack').addEventListener('click', () => { if (CO_STEPS[co.step] === 'result') { co.step = CO_STEPS.indexOf('injuries'); CO_STEPS.length = co.baseLen; coPaint(-1); } else coGo(-1); });
   $('coSkip').addEventListener('click', () => { if (co.mode === 'new') { try { localStorage.setItem('ny-coach-later', todayKey()); } catch (e) {} } coClose(); });
   $('coach').addEventListener('click', (e) => e.stopPropagation());
   $('coBody').addEventListener('click', (e) => {
     if (co.busy) return;
+    const hb = e.target.closest('[data-hab]');
+    if (hb) { const id = hb.dataset.hab, A = co.a; if (!Array.isArray(A.habits)) A.habits = DEF_HABITS.slice(); A.habits = A.habits.includes(id) ? A.habits.filter((x) => x !== id) : A.habits.concat(id); hb.classList.toggle('on', A.habits.includes(id)); sfx.tick(); return; }
     const o = e.target.closest('.co-opt');
     if (o) { co.a[o.dataset.q] = o.dataset.v; o.parentNode.querySelectorAll('.co-opt').forEach((x) => x.classList.toggle('on', x === o)); if (o.dataset.q === 'level') delete co.a.days; setTimeout(() => coGo(1), 260); return; }
     const sx = e.target.closest('[data-sex]');
@@ -118,7 +157,7 @@
       coGo(1); return;
     }
     if (e.target.closest('#coSave')) { coSave(); return; }
-    if (e.target.closest('#coAgain')) { if (co.mode === 'change') coClose(); else { co.step = 0; CO_STEPS.length = 8; coPaint(-1); } }
+    if (e.target.closest('#coAgain')) { if (co.mode === 'change') coClose(); else { co.step = 0; CO_STEPS.length = co.baseLen; coPaint(-1); } }
   });
   // the account card: what the program is, ask for a change in words, or answer the questions again
   function paintProg() {
@@ -146,6 +185,8 @@
   // ask new people once their data has loaded and the intro is gone
   function coachCheck() {
     if (store.mode !== 'db' || !sbUser || isOwner() || progOf()) return;
+    // a brand-new account (no settings saved yet) must not inherit the owner's personal goals
+    if (!sawSettings && JSON.stringify(goals) === JSON.stringify(DEFAULT_GOALS)) { goals = NEUTRAL_GOALS(); saveLocal(); build(''); }
     let later = ''; try { later = localStorage.getItem('ny-coach-later') || ''; } catch (e) {}
     if (later === todayKey()) return;
     const wait = () => { if ($('intro') || ($('gate') && !$('gate').hidden) || !$('wk').hidden) { setTimeout(wait, 500); return; } if (!progOf() && $('coach').hidden) coOpen('new'); };

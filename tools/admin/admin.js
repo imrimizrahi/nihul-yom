@@ -31,7 +31,9 @@
         '<div class="adm-facts"><div class="adm-fact"><b>' + (u.ticks || 0) + '</b><span>סימונים סה״כ</span></div><div class="adm-fact"><b>' + (u.activeDays || 0) + '</b><span>ימים פעילים</span></div></div>' +
         (u.plan ? '<div class="adm-plan"><b>' + esc(u.plan.title || 'תוכנית') + '</b> <span>· ' + (u.plan.days || []).map((d) => DAYN2[d]).join(' ') + '</span><br><span>' + (u.plan.workouts || []).map(esc).join(' · ') + '</span></div>' : '<div class="adm-plan"><span>אין עדיין תוכנית אישית</span></div>') +
         '<div class="adm-out" id="admOut-' + u.id + '"></div>' +
-        (u.owner ? '' : '<div class="adm-acts"><button class="login" data-act="login" data-u="' + u.id + '">כניסה בתור ' + esc((u.name || '').split(' ')[0] || 'המשתמש') + '</button>' +
+        (u.owner ? '' : '<div class="adm-acts">' +
+          (!u.confirmed ? '<button class="conf" data-act="confirm" data-u="' + u.id + '" style="grid-column:1/-1">אישור המשתמש ידנית</button>' : '') +
+          '<button class="login" data-act="login" data-u="' + u.id + '">כניסה בתור ' + esc((u.name || '').split(' ')[0] || 'המשתמש') + '</button>' +
           '<button data-act="reset" data-u="' + u.id + '">איפוס סיסמה</button>' +
           '<button class="del" data-act="del" data-u="' + u.id + '">מחיקה</button></div>') +
       '</div></div>';
@@ -65,6 +67,10 @@
       admBusy[id] = true;
       try { const { link } = await admCall('login', { id }); if (link) location.href = link; else admOut(id, 'יצירת הקישור נכשלה', true); }
       catch (e) { admOut(id, 'הכניסה נכשלה', true); } finally { admBusy[id] = false; }
+    } else if (act === 'confirm') {
+      admBusy[id] = true;
+      try { await admCall('confirm', { id }); u.confirmed = true; paintAdmin(); admOpen[id] = true; const c = $('admList').querySelector('.adm-u[data-u="' + id + '"]'); if (c) c.classList.add('open'); island.notify({ title: 'המשתמש אושר', sub: u.name || u.email, stay: 4000 }); }
+      catch (e) { admOut(id, 'האישור נכשל', true); } finally { admBusy[id] = false; }
     } else if (act === 'del') {
       if (!confirm('למחוק לגמרי את ' + (u.name || u.email) + '? כל הנתונים שלו יימחקו ואי אפשר לבטל.')) return;
       if (!confirm('בטוח? זו פעולה סופית.')) return;

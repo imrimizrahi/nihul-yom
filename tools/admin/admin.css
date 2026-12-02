@@ -35,3 +35,4 @@
 .adm-out .code { font-family: var(--mono); font-weight: 700; background: var(--ink); color: var(--paper); padding: 3px 9px; border-radius: 7px; display: inline-block; margin-top: 5px; direction: ltr; user-select: all; }
 .adm-out a { color: inherit; font-weight: 700; }
 .adm-empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 14px; }
+.adm-acts .conf { background: var(--holo-lin); background-size: 200% 100%; animation: slide 3s linear infinite; color: var(--ink); border-color: transparent; }

@@ -58,6 +58,11 @@ Deno.serve(async (req) => {
     if (error) return json({ error: "link" }, 500);
     return json({ link: data.properties?.action_link });
   }
+  if (action === "confirm") {
+    const { error } = await admin.auth.admin.updateUserById(id, { email_confirm: true });
+    if (error) return json({ error: "confirm" }, 500);
+    return json({ ok: true });
+  }
   if (action === "delete") {
     await admin.from("push_queue").delete().eq("user_id", id);
     await admin.from("push_subs").delete().eq("user_id", id);

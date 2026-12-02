@@ -168,12 +168,27 @@ push_js = r'''
     else if (Notification.permission === 'denied') { t = 'ההתראות חסומות'; sub = 'הגדרות באייפון, התראות, ניהול יום, ולאפשר'; }
     else {
       try { const reg = swReg || await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); pushOn = !!s && Notification.permission === 'granted'; } catch (e) {}
-      if (pushOn) { t = 'התראות פעילות'; sub = 'תזכורות וסוף מנוחה מגיעים גם כשהאפליקציה סגורה'; btn = 'בדיקה'; }
-      else { sub = 'לקבל תזכורות וסוף מנוחה גם כשהאפליקציה סגורה'; btn = 'הפעלה'; }
+      if (pushOn) { t = 'התראות פעילות'; sub = 'תזכורות וסוף מנוחה מגיעים גם כשהאפליקציה סגורה, עם התראות ביניים בזמן'; btn = 'בדיקה'; }
+      else { sub = 'נבקש הרשאה לבד כשתשתמש באפליקציה. אם סירבת בטעות, לחץ כאן להפעלה'; btn = 'הפעלה'; }
     }
     $('pushT').textContent = t; $('pushS').textContent = sub;
     const b = $('pushGo'); b.hidden = !btn; b.textContent = btn; b.disabled = false;
     box.classList.toggle('on', pushOn);
+  }
+  // ask for permission by itself, on the first real tap after the person is inside — no button to hunt for
+  let pushArmed = false;
+  function armAutoPush() {
+    if (pushArmed || !pushReady()) return;
+    const go = () => {
+      document.removeEventListener('pointerdown', go, true);
+      if (Notification.permission !== 'default' || (isIOS && !isStandalone())) return;
+      setTimeout(() => { if (Notification.permission === 'default') enablePush(); }, 350);
+    };
+    const wait = () => {
+      if ($('intro') || ($('gate') && !$('gate').hidden) || ($('coach') && !$('coach').hidden)) { setTimeout(wait, 500); return; }
+      pushArmed = true; document.addEventListener('pointerdown', go, true);
+    };
+    setTimeout(wait, 1200);
   }
   async function enablePush() {
     const b = $('pushGo'); b.disabled = true;
@@ -199,18 +214,23 @@ push_js = r'''
     setTimeout(() => { b.disabled = false; }, 4000);
   }
   $('pushGo').addEventListener('click', () => { if (pushOn) testPush(); else enablePush(); });
-  // the rest timer also exists on the server, so it rings when the phone is locked
+  // the rest timer also lives on the server, so it rings when the phone is locked.
+  // we also drop a notification at every half-minute left (…עוד דקה, עוד חצי דקה) as a time indication.
   let restPushT = 0;
+  const remTxt = (r) => r === 30 ? 'עוד חצי דקה' : r === 60 ? 'עוד דקה' : r === 90 ? 'עוד דקה וחצי' : r % 60 === 0 ? 'עוד ' + (r / 60) + ' דקות' : 'עוד ' + Math.floor(r / 60) + ' וחצי דקות';
   function syncRestPush() {
     if (!pushOn || !sb || !sbUser) return;
     clearTimeout(restPushT);
     restPushT = setTimeout(async () => {
       try {
-        await sb.from('push_queue').delete().eq('kind', 'rest').eq('tag', 'rest').is('sent_at', null);
+        await sb.from('push_queue').delete().eq('kind', 'rest').like('tag', 'rest%').is('sent_at', null);
         if (wk.sess && wk.mode === 'rest' && wk.end > Date.now() + 3000) {
           const it = wk.items[wk.i], n = it ? nSets(it) : 0, d = wk.done[wk.i] || 0;
           const nx = it ? (d >= n && wk.items[wk.i + 1] ? 'הבא: ' + EX[wk.items[wk.i + 1].key].n : EX[it.key].n + ' · סט ' + Math.min(n, d + 1) + '/' + n) : '';
-          await sb.from('push_queue').insert({ kind: 'rest', tag: 'rest', send_at: new Date(wk.end).toISOString(), title: 'המנוחה נגמרה, יאללה', body: nx });
+          const rows = [{ kind: 'rest', tag: 'rest0', send_at: new Date(wk.end).toISOString(), title: 'המנוחה נגמרה, יאללה 💪', body: nx }];
+          const leftNow = (wk.end - Date.now()) / 1000;
+          for (let r = 30; r < leftNow - 2; r += 30) rows.push({ kind: 'rest', tag: 'rest' + r, send_at: new Date(wk.end - r * 1000).toISOString(), title: 'מנוחה · ' + remTxt(r), body: nx });
+          await sb.from('push_queue').insert(rows);
         }
       } catch (e) {}
     }, 250);
