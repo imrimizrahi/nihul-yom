@@ -13,6 +13,7 @@ s = src
 
 SB_URL = 'https://jvhdbnasxzvbvczlvloj.supabase.co'
 SB_KEY = 'sb_publishable_dOIzziCBeG89SMedNqeREw_mGNyVI80'  # publishable key: safe in the browser, access is limited by row level security
+OWNER_IDS = ['dfdf0d4d-ad6e-48bf-9e58-4cfdc3cb724c']  # Imri's account: permanent owner, keeps his own program, always approved
 
 
 def rep(a, b, count=1):
@@ -102,7 +103,7 @@ rep("  initStore();\n", "")
 # ---------- sign-in: Supabase Auth with phone + password ----------
 cut('  // ---------- sign-up / sign-in gate (phone + password) ----------', '''    location.reload();
   });
-''', (ROOT / 'tools' / 'gate.js').read_text(encoding='utf-8'))
+''', (ROOT / 'tools' / 'gate.js').read_text(encoding='utf-8').replace('__OWNER_IDS__', repr(OWNER_IDS)))
 # gate markup: one field for email or phone, a reset link, and a "check your email" panel
 rep('<label class="g-f" style="--s:1"><span>טלפון</span><input id="gPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="050-1234567"></label>',
     '<label class="g-f" id="gfId" style="--s:1"><span id="gIdL">מייל</span><input id="gPhone" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="80" placeholder="name@gmail.com"></label>')
@@ -251,7 +252,6 @@ rep("    if (v === 'acc') {\n      paintAcc(); buildRems();", "    if (v === 'ac
 rep("row.querySelector('.cal').href = calUrl(g, r);", "")
 
 # ---------- coach: onboarding questions and a personal program for everyone but the owner ----------
-OWNER_IDS = ['dfdf0d4d-ad6e-48bf-9e58-4cfdc3cb724c']  # Imri's account: keeps his own A/B program, never gets the questions
 C = ROOT / 'tools' / 'coach'
 rep('</style>', (C / 'coach.css').read_text(encoding='utf-8') + '</style>')
 rep('<div class="intro" id="intro"', (C / 'coach.html').read_text(encoding='utf-8') + '\n<div class="intro" id="intro"')

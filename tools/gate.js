@@ -13,11 +13,14 @@
   };
   const netErr = (e) => /fetch|network|load failed|timeout/i.test(String((e && e.message) || e || ''));
   const isMail = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+  const OWNER_GATE = __OWNER_IDS__;
+  // a new account must be approved by the owner before it can enter; the owner is always approved
+  const isApproved = (u) => !!u && (OWNER_GATE.indexOf(u.id) >= 0 || !!(u.user_metadata && u.user_metadata.approved === true));
   const HASH = location.hash || '';
   const RECOVERY = /type=recovery/.test(HASH), FROM_LINK = /access_token=/.test(HASH);
   function gate(onOpen) {
     const g = $('gate');
-    let mode = '', busy = false, lastMail = '';
+    let mode = '', busy = false, lastMail = '', pendingMode = false;
     function open() {
       try { sessionStorage.setItem(SES_KEY, '1'); localStorage.setItem(KNOWN_LS, '1'); if ($('gRem').checked) localStorage.setItem(REM_LS, '1'); else localStorage.removeItem(REM_LS); } catch (e) {}
       if (FROM_LINK) try { history.replaceState(null, '', SITE); } catch (e) {}
@@ -27,8 +30,15 @@
       g.classList.add('out'); onOpen();
       setTimeout(() => g.remove(), 780);
     }
+    // approved accounts come in; anyone waiting for the owner's approval sees the pending screen
+    function enter(user) { if (isApproved(user)) open(); else showPending(); }
+    function showPending() {
+      show('sent', { title: 'ממתינים לאישור', sub: 'נרשמת בהצלחה! הכניסה תיפתח ברגע שתאושר. אפשר לבדוק שוב בעוד כמה דקות.', resend: true });
+      pendingMode = true; const r = $('gResend'); if (r) r.textContent = 'בדוק אם אושרתי';
+    }
     // modes: wait, login, register, forgot, sent (check your email), newpass (came from a reset link)
     function show(m, info) {
+      pendingMode = false;
       mode = m;
       const reg = m === 'register', wait = m === 'wait', sent = m === 'sent', forgot = m === 'forgot', np = m === 'newpass';
       $('gForm').hidden = wait || sent; $('gWait').hidden = !wait; $('gSent').hidden = !sent;
@@ -55,7 +65,7 @@
         if (/confirm/i.test(error.message || '')) { lastMail = email; return show('sent', { title: 'ממתין לאישור', sub: 'החשבון שלך נרשם ומחכה לאישור כניסה. אם השתמשת במייל אמיתי אפשר גם ללחוץ על הקישור ששלחנו ל־' + email + '.', resend: true }); }
         return fail('המייל או הסיסמה לא נכונים');
       }
-      sbUser = data.user; authRec = userRec(sbUser); open();
+      sbUser = data.user; authRec = userRec(sbUser); enter(sbUser);
     }
     $('gForm').addEventListener('input', () => { $('gErr').textContent = ''; });
     $('gForm').addEventListener('submit', async (e) => {
@@ -89,7 +99,7 @@
           const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { name }, emailRedirectTo: SITE } });
           if (error) return fail(netErr(error) ? 'אין חיבור לאינטרנט. נסה שוב' : /registered|exists/i.test(error.message || '') ? 'המייל הזה כבר רשום. נכנסים עם הסיסמה' : /rate|seconds/i.test(error.message || '') ? 'יותר מדי ניסיונות. חכה דקה ונסה שוב' : 'ההרשמה נכשלה. נסה שוב');
           if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { show('login'); $('gPhone').value = email; return fail('המייל הזה כבר רשום. נכנסים עם הסיסמה'); }
-          if (data.session) { sbUser = data.user; authRec = userRec(sbUser); open(); return; }
+          if (data.session) { sbUser = data.user; authRec = userRec(sbUser); enter(sbUser); return; }
           return sentSignup(email);
         }
         if (!isMail(id)) return fail('מייל לא תקין. לדוגמה name@gmail.com');
@@ -100,7 +110,18 @@
     $('gForgot').addEventListener('click', () => { const v = $('gPhone').value; show(mode === 'login' ? 'register' : 'login'); $('gPhone').value = v; sfx.tick(); });
     $('gReset').addEventListener('click', () => { const v = $('gPhone').value; show('forgot'); if (isMail(v)) $('gPhone').value = v; sfx.tick(); });
     $('gResend').addEventListener('click', async () => {
-      const b = $('gResend'); b.disabled = true;
+      const b = $('gResend');
+      if (pendingMode) {
+        b.disabled = true; b.textContent = 'בודק…';
+        try {
+          const { data } = await sb.auth.getUser();
+          if (isApproved(data && data.user)) { sbUser = data.user; authRec = userRec(sbUser); pendingMode = false; return open(); }
+          b.textContent = 'עדיין לא אושרת. נסה שוב בעוד קצת';
+        } catch (e) { b.textContent = 'אין חיבור. נסה שוב'; }
+        setTimeout(() => { b.disabled = false; b.textContent = 'בדוק אם אושרתי'; }, 4000);
+        return;
+      }
+      b.disabled = true;
       try { const { error } = await sb.auth.resend({ type: 'signup', email: lastMail, options: { emailRedirectTo: SITE } }); b.textContent = error ? 'חכה דקה ונסה שוב' : 'נשלח שוב'; }
       catch (e) { b.textContent = 'אין חיבור. נסה שוב'; }
       setTimeout(() => { b.disabled = false; b.textContent = 'שליחה חוזרת'; }, 30000);
@@ -114,7 +135,7 @@
       if (RECOVERY && session) { try { history.replaceState(null, '', SITE); } catch (e) {} show('newpass'); return; }
       if (RECOVERY) { show('forgot'); fail('הקישור פג תוקף. שלח קישור חדש'); return; }
       if (session && !remembered) { try { await sb.auth.signOut(); } catch (e) {} session = null; }
-      if (session) { sbUser = session.user; authRec = userRec(sbUser); g.hidden = true; open(); return; }
+      if (session) { sbUser = session.user; authRec = userRec(sbUser); if (isApproved(sbUser)) { g.hidden = true; open(); } else { enter(sbUser); } return; }
       let known = false; try { known = localStorage.getItem(KNOWN_LS) === '1'; } catch (e) {}
       show(known ? 'login' : 'register');
       if (/error_code=otp_expired|error=access_denied/.test(HASH)) fail('הקישור פג תוקף. נכנסים כאן, ואם צריך שולחים שוב');

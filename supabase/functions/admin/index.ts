@@ -56,7 +56,8 @@ Deno.serve(async (req) => {
       docs.filter((d) => d.doc.startsWith("m-")).forEach((d) => { const dd = d.body?.days || {}; Object.keys(dd).forEach((k) => { days++; const v = dd[k]; ticks += Array.isArray(v) ? v.filter(Boolean).length : Object.values(v || {}).filter(Boolean).length; }); });
       return {
         id: u.id, name: (u.user_metadata?.name) || "", email: u.email || "",
-        created: u.created_at, last: u.last_sign_in_at || null, confirmed: !!u.email_confirmed_at,
+        created: u.created_at, last: u.last_sign_in_at || null,
+        confirmed: OWNER_IDS.includes(u.id) || !!(u.user_metadata && u.user_metadata.approved),
         owner: OWNER_IDS.includes(u.id), admin: adminIds.has(u.id),
         canGrant: !!adminList.find((a) => a.id === u.id)?.canGrant,
         plan: prog ? { title: prog.title, days: prog.days, workouts: (prog.order || []).map((k: string) => prog.w[k]?.title) } : null,
@@ -74,7 +75,7 @@ Deno.serve(async (req) => {
     const { data: docs } = await admin.from("user_data").select("doc, body").eq("user_id", id);
     const settings = (docs || []).find((d) => d.doc === "settings")?.body || {};
     const months = (docs || []).filter((d) => d.doc.startsWith("m-")).map((d) => ({ doc: d.doc, days: d.body?.days || {} }));
-    return json({ user: { name: u?.user?.user_metadata?.name || "", email: u?.user?.email || "", created: u?.user?.created_at, last: u?.user?.last_sign_in_at || null, confirmed: !!u?.user?.email_confirmed_at }, settings, months });
+    return json({ user: { name: u?.user?.user_metadata?.name || "", email: u?.user?.email || "", created: u?.user?.created_at, last: u?.user?.last_sign_in_at || null, confirmed: OWNER_IDS.includes(id) || !!(u?.user?.user_metadata && u.user.user_metadata.approved) }, settings, months });
   }
 
   // --- admin management (needs the can-grant permission) ---
@@ -110,7 +111,9 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
   if (action === "confirm") {
-    const { error } = await admin.auth.admin.updateUserById(id, { email_confirm: true });
+    const { data: cu } = await admin.auth.admin.getUserById(id);
+    const meta = { ...(cu?.user?.user_metadata || {}), approved: true };
+    const { error } = await admin.auth.admin.updateUserById(id, { email_confirm: true, user_metadata: meta });
     if (error) return json({ error: "confirm" }, 500);
     return json({ ok: true });
   }
