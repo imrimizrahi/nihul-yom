@@ -1179,6 +1179,18 @@ body.acc-view .stage { display: none; }
         A: { H: [54, 170], N: [64, 160], P: [100, 124], K: [128, 150], F: [152, 176], E: [76, 150], W: [70, 142] },
         B: { H: [56, 76], N: [66, 88], E: [76, 104], W: [70, 96] },
         tips: ['ידיים על החזה', 'עלה עד שהגוף בקו ישר, לא מעבר', 'רד לאט ושלוט בתנועה'] },
+      hipthrust: { n: 'היפ טראסט', held: 'plate', padAt: 'P', props: '<rect x="30" y="124" width="44" height="6" rx="2"/><path d="M36 130v51M68 130v51"/>',
+        A: { H: [50, 116], N: [62, 124], P: [98, 160], K: [130, 140], F: [140, 180], E: [74, 142], W: [94, 156] },
+        B: { P: [100, 126], K: [134, 132], E: [80, 126], W: [98, 124] },
+        tips: ['שכמות על הספסל, מוט או משקולת על האגן', 'דחוף מהעקבים עד שהגוף ישר מהכתפיים עד הברכיים', 'לחץ את הישבן שנייה למעלה ורד לאט'] },
+      cablecrunch: { n: 'כפיפות בטן בכבל', held: 'handle', cable: [128, -22],
+        A: { H: [104, 72], N: [102, 86], P: [96, 136], K: [100, 178], F: [58, 180], E: [118, 92], W: [112, 74] },
+        B: { H: [146, 132], N: [134, 124], P: [90, 138], E: [146, 146], W: [140, 130] },
+        tips: ['על הברכיים מול הכבל, חבל ליד הראש', 'מתגלגלים למטה עם הבטן: מרפקים לכיוון הברכיים', 'האגן לא זז, חוזרים לאט עד מתיחה'] },
+      russian: { n: 'סיבובי גו (טוויסט רוסי)', held: '', front: true,
+        A: { H: [100, 92], N: [100, 106], P: [100, 166], K: [78, 138], F: [64, 172], K2: [122, 138], F2: [136, 172], E: [80, 128], W: [62, 148], E2: [92, 134], W2: [70, 152] },
+        B: { H: [106, 92], E: [108, 134], W: [130, 152], E2: [120, 128], W2: [138, 148] },
+        tips: ['יושבים עם גב ישר ונשענים מעט אחורה', 'מסובבים את הגו מצד לצד, הידיים נוגעות ליד הרצפה', 'כל צד זו חזרה. אפשר להרים רגליים כדי להקשות'] },
       // ----- cardio -----
       treadmill: { n: 'הליכה בשיפוע על הליכון', held: '', cardio: true, cyc: 1100, props: '<path d="M30 180L176 166M152 168L166 74M152 74h30"/>',
         A: { H: [100, 38], N: [100, 52], P: [100, 102], K: [112, 140], F: [118, 174], K2: [90, 140], F2: [80, 178], E: [92, 78], W: [86, 102], E2: [108, 78], W2: [118, 100] },
@@ -1284,7 +1296,7 @@ body.acc-view .stage { display: none; }
     kickback: [['glutes'], ['hamstrings']], abductor: [['abductors'], ['glutes']], adductor: [['adductors'], []],
     mcalf: [['calves'], []], calf: [['calves'], []],
     lunge: [['quads', 'glutes'], ['hamstrings', 'adductors']], bulgarian: [['quads', 'glutes'], ['hamstrings', 'adductors']],
-    hangraise: [['abs'], ['forearms']], legraise: [['abs'], []], crunch: [['abs'], []],
+    hangraise: [['abs'], ['forearms']], cablecrunch: [['abs'], []], russian: [['obliques'], ['abs']], hipthrust: [['glutes'], ['hamstrings']], legraise: [['abs'], []], crunch: [['abs'], []],
     plank: [['abs', 'obliques'], ['frontdelt', 'lowback']], sideplank: [['obliques'], ['abs', 'abductors']], bicycle: [['obliques', 'abs'], []],
     treadmill: [['cardio'], ['glutes', 'calves', 'hamstrings']], bike: [['cardio'], ['quads', 'calves']],
     rower: [['cardio'], ['lats', 'midback', 'quads']], elliptical: [['cardio'], ['quads', 'glutes']],
@@ -1325,7 +1337,7 @@ body.acc-view .stage { display: none; }
       '<text x="50" y="213" text-anchor="middle">מלפנים</text><text x="160" y="213" text-anchor="middle">מאחור</text></svg>';
   }
   // where in the abs each exercise puts the emphasis
-  const FOCUS = { legraise: 'דגש על בטן תחתונה', hangraise: 'דגש על בטן תחתונה', crunch: 'דגש על בטן עליונה', plank: 'ליבה עמוקה: כל הבטן מסביב', sideplank: 'דגש על הצדדים (מותניים)', bicycle: 'צדדים + בטן עליונה ותחתונה' };
+  const FOCUS = { legraise: 'דגש על בטן תחתונה', hangraise: 'דגש על בטן תחתונה', crunch: 'דגש על בטן עליונה', plank: 'ליבה עמוקה: כל הבטן מסביב', sideplank: 'דגש על הצדדים (מותניים)', bicycle: 'צדדים + בטן עליונה ותחתונה', cablecrunch: 'דגש על בטן עליונה', russian: 'דגש על הצדדים (מותניים)' };
   function musclesLine(key) { const [p, s] = worksOf(key); return p.map((m) => MUS[m]).join(' · ') + (FOCUS[key] ? ' · ' + FOCUS[key] : ''); }
   function muscleCounts(items) {
     const prim = {}, sec = {};
@@ -1342,7 +1354,13 @@ body.acc-view .stage { display: none; }
       '</ul><p class="mnote">המספר הוא כמה תרגילים עובדים על השריר כשריר ראשי. "עזר" הוא תרגיל שהשריר עוזר בו.</p></div>';
   }
   const REST = 90;  // דקה וחצי — the recommended rest between sets
-  const restOf = (pid) => { const r = plans._rest && plans._rest[pid], p = progOf(); return typeof r === 'number' && r >= 10 && r <= 300 ? r : p && p.rest >= 10 && p.rest <= 300 ? p.rest : REST; };
+  // a program can give its heavy compound lifts a longer rest (p.heavy keys get at least p.restHeavy)
+  const restOf = (pid, key) => {
+    const r = plans._rest && plans._rest[pid], p = progOf();
+    const base = typeof r === 'number' && r >= 10 && r <= 300 ? r : p && p.rest >= 10 && p.rest <= 300 ? p.rest : REST;
+    return key && p && Array.isArray(p.heavy) && p.heavy.includes(key) && p.restHeavy >= 10 && p.restHeavy <= 300 ? Math.max(base, p.restHeavy) : base;
+  };
+  const restLbl = (pid, items) => { const a = restOf(pid), b = Math.max(a, ...items.map((x) => restOf(pid, x.key))); return b > a ? a + '–' + b : String(a); };
   const wk = { open: false, gid: null, title: '', items: [], i: 0, done: [], mode: 'set', end: 0, total: 0, raf: 0, t0: 0, lock: null, last: -1 };
   const nSets = (it) => EX[it.key].cardio ? 1 : (parseInt(it.sets, 10) || 3);
   const holdSec = (it) => EX[it.key].cardio ? (parseInt(it.sets, 10) || 10) * 60 : EX[it.key].hold ? (parseInt(it.sets.split('×')[1], 10) || 30) : 0;
@@ -1461,7 +1479,7 @@ body.acc-view .stage { display: none; }
     sfx.thump(); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
     const allDone = wk.items.every((x, k) => wk.done[k] >= nSets(x));
     if (allDone) { wk.mode = 'finish'; sfx.done(); burstSparks(innerWidth / 2, innerHeight * .35, 60, 12); paintWk(); return; }
-    startTimer('rest', restOf(wk.pid));
+    startTimer('rest', restOf(wk.pid, it.key));
   }
   function restOver() {
     sfx.restEnd(); try { navigator.vibrate && navigator.vibrate([150, 80, 150, 80, 350]); } catch (e) {}
@@ -2006,7 +2024,7 @@ body.acc-view .stage { display: none; }
         '<button class="edit" data-edit="' + g.id + '" aria-label="עריכת ' + esc(g.name) + '">' + DOTS + '</button>' +
         (pl ? (editPlan === pl.id ? planEditor(g, pl) : '<ol class="plan">' + pl.items.map((x, xi) => '<li><button class="pl" data-w="' + g.id + '" data-x="' + xi + '"><span class="pn">' + esc(x.name) + '<small>' + esc(musclesLine(x.key)) + '</small></span><span class="sets">' + setsHtml(x.sets) + '</span></button></li>').join('') +
           '<li class="mapli"><details><summary><span>מפת שרירים: כמה תרגילים לכל שריר</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>' + muscleSummary(pl.items) + '</details></li>' +
-          '<li><button class="startw" data-w="' + g.id + '"><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>' + (wkResumable(g.id) ? 'המשך אימון' : 'התחל אימון') + '</span><small class="rs mono">מנוחה ' + restOf(pl.id) + ' שנ׳</small></button></li>' +
+          '<li><button class="startw" data-w="' + g.id + '"><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>' + (wkResumable(g.id) ? 'המשך אימון' : 'התחל אימון') + '</span><small class="rs mono">מנוחה ' + restLbl(pl.id, pl.items) + ' שנ׳</small></button></li>' +
           '<li><button class="pedit" data-pe="open" data-pid="' + pl.id + '"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>עריכת האימון: סטים, חזרות ותרגילים' + (pl.custom ? ' · מותאם אישית' : '') + '</span></button></li></ol>') : '') + '</article>';
     });
     if (off.length) gh += '<div class="rest mono">מנוחה היום / ' + off.map((g) => esc(g.name)).join(', ') + '</div>';
