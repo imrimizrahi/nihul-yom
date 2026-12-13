@@ -164,8 +164,19 @@
     const c = $('progCard'); if (!c) return;
     const p = progOf();
     if (!p) {
+      const off = plans._progOff && plans._progOff.w ? plans._progOff : null;
       c.innerHTML = '<h3>' + (isOwner() ? 'האימון הקבוע שלך' : 'עוד אין לך תוכנית אישית') + '</h3><p>' + (isOwner() ? 'אימון A ו־B שמתחלפים בימים א׳ עד ה׳. אפשר לערוך אותם ממסך הבית.' : 'עונים על כמה שאלות קצרות ומקבלים תוכנית שמותאמת למטרה, לניסיון ולימים שלך.') + '</p>' +
+        (off ? '<div class="prog-btns"><button type="button" class="a" data-pg="on" style="grid-column:1/-1">מעבר לתוכנית: ' + esc(off.title || 'התוכנית השמורה') + '</button></div>' : '') +
         (isOwner() ? '' : '<div class="prog-btns"><button type="button" class="a" data-pg="new" style="grid-column:1/-1">בניית תוכנית</button></div>');
+      return;
+    }
+    if (isOwner() && !p.answers) {
+      // the owner's own program (made in chat): show it, and keep the old A/B one a tap away
+      c.innerHTML = '<h3>' + esc(p.title || 'התוכנית שלי') + '</h3>' + (p.why ? '<p>' + esc(p.why) + '</p>' : '') +
+        '<div class="co-tags"><span>' + p.days.map((d) => DAYN[d]).join(' ') + '</span><span>מ־' + esc(String(p.start || '').split('-').reverse().slice(0, 2).join('.')) + '</span></div>' +
+        '<div class="prog-ws">' + p.order.map((id) => '<span>' + esc(p.w[id].title) + '</span>').join('') + '</div>' +
+        '<div class="prog-btns"><button type="button" class="b" data-pg="off" style="grid-column:1/-1">חזרה לאימון הקודם (A ו־B)</button></div>' +
+        '<p class="co-h">התוכנית הזאת נשמרת. אפשר לחזור אליה בכל רגע מכאן.</p>';
       return;
     }
     const A = p.answers || {};
@@ -178,6 +189,15 @@
   $('progCard').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pg]'); if (!b || co.busy) return;
     if (b.dataset.pg === 'new') { coOpen(progOf() ? 'redo' : 'new'); return; }
+    // switch programs without losing either one: the inactive program waits in plans._progOff
+    if (b.dataset.pg === 'off' || b.dataset.pg === 'on') {
+      const next = Object.assign({}, plans);
+      if (b.dataset.pg === 'off') { next._progOff = next._prog; delete next._prog; }
+      else { next._prog = next._progOff; delete next._progOff; }
+      plans = next; saveGoals(); build(''); paintProg();
+      island.notify({ title: b.dataset.pg === 'off' ? 'חזרת לאימון A ו־B' : 'התוכנית החדשה פעילה', sub: 'האימון של היום התעדכן במסך הבית', stay: 3500 });
+      return;
+    }
     const t = ($('pgTxt').value || '').trim();
     if (t.length < 3) { $('pgTxt').focus(); return; }
     coOpen('change'); co.step = CO_STEPS.indexOf('build'); coPaint(1); coBuild(t);
