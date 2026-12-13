@@ -129,6 +129,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .day.sel.full .bar2 i { background: var(--holo-lin); }
 .day.today .dl::after { content: "•"; margin-inline-start: 2px; }
 .day:disabled { opacity: .25; cursor: default; }
+.day.fut:not(.sel) { opacity: .45; }
 
 /* ===== goals ===== */
 .sec { display: flex; flex-direction: column; gap: 12px; }
@@ -2001,7 +2002,7 @@ body.acc-view .stage { display: none; }
     const dn = DAY_NAMES[sd.getDay()];
     $('dayname').innerHTML = maskWord(dn, anim === 'enter' && !document.body.classList.contains('no-intro') ? 1.45 : 0);
     $('dateNum').textContent = pad(sd.getDate()) + '.' + pad(sd.getMonth() + 1) + '.' + String(sd.getFullYear()).slice(2);
-    $('greet').textContent = diff === 0 ? greeting() : 'מצב היסטוריה';
+    $('greet').textContent = diff === 0 ? greeting() : diff < 0 ? 'תצוגה מקדימה: אפשר לראות, מסמנים ביום עצמו' : 'מצב היסטוריה';
     $('relDay').textContent = diff === 0 ? 'היום' : diff === 1 ? 'אתמול' : 'לפני ' + diff + ' ימים';
     $('hebDate').textContent = hebDate(sd);
     $('goalsTitle').textContent = diff === 0 ? 'המטרות של היום' : 'המטרות של יום ' + dn;
@@ -2073,8 +2074,8 @@ body.acc-view .stage { display: none; }
       const d = addDays(start, i); const k = keyOf(d);
       const future = k > t; const dp = dayProgress(k);
       const frac = future || !dp.total ? 0 : dp.done / dp.total;
-      const cls = ['day', k === selected ? 'sel' : '', k === t ? 'today' : '', !future && dp.full ? 'full' : ''].join(' ');
-      dh += '<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + ' aria-label="יום ' + DAY_NAMES[i] + ' ' + d.getDate() + '"' + (k === selected ? ' aria-current="date"' : '') + ' style="--p:' + frac.toFixed(3) + '"><span class="dl">' + DAY_LETTERS[i] + '</span><span class="dn">' + pad(d.getDate()) + '</span><span class="bar2"><i></i></span></button>';
+      const cls = ['day', k === selected ? 'sel' : '', k === t ? 'today' : '', future ? 'fut' : '', !future && dp.full ? 'full' : ''].join(' ');
+      dh += '<button class="' + cls + '" data-k="' + k + '"' + ' aria-label="יום ' + DAY_NAMES[i] + ' ' + d.getDate() + '"' + (k === selected ? ' aria-current="date"' : '') + ' style="--p:' + frac.toFixed(3) + '"><span class="dl">' + DAY_LETTERS[i] + '</span><span class="dn">' + pad(d.getDate()) + '</span><span class="bar2"><i></i></span></button>';
     }
     $('days').innerHTML = dh;
     $('nextWeek').disabled = keyOf(addDays(start, 6)) >= t;
@@ -2159,6 +2160,7 @@ body.acc-view .stage { display: none; }
     const g = goals.find((x) => x.id === btn.dataset.g); if (!g) return;
     const i = Number(btn.dataset.i);
     const k = selected;
+    if (k > todayKey()) { sfx.untick(); return; }
     const wasFull = dayProgress(k).full;
     const wasDone = isDone(g, k);
     const arr = slotsDone(g, k); arr[i] = !arr[i];
