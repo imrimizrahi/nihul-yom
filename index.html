@@ -1463,6 +1463,14 @@ body.adm-lock { overflow: hidden; }
         A: { H: [100, 40], N: [100, 54], P: [100, 104], K: [100, 142], F: [100, 176], T: [114, 176], E: [94, 56], W: [96, 52] },
         B: { H: [100, 30], N: [100, 44], P: [100, 94], K: [100, 132], F: [100, 164], T: [114, 176], E: [94, 46], W: [96, 42] },
         tips: ['נכנסים מתחת לכריות של הכתפיים, ועומדים עם קצות האצבעות על המדרגה', 'עולים הכי גבוה שאפשר על קצות האצבעות ועוצרים שנייה', 'יורדים לאט עד שהעקבים מתחת למדרגה ומרגישים מתיחה', 'אין מכונה כזו? עושים את התרגיל על מכונת לחיצת רגליים: רק קצות האצבעות על הפלטה'] },
+      captain: { n: 'הרמות ברכיים במתקן (כיסא קפטן)', held: '', props: '<rect x="62" y="40" width="10" height="70" rx="3"/><path d="M76 106h52M120 106v75M68 110v71"/>',
+        A: { H: [100, 52], N: [98, 66], P: [94, 116], K: [96, 152], F: [94, 176], E: [104, 104], W: [124, 104] },
+        B: { P: [92, 118], K: [128, 104], F: [130, 140] },
+        tips: ['גב צמוד למשענת, אמות על הכריות והידיים אוחזות בידיות', 'מרימים את הברכיים לגובה החזה ומגלגלים מעט את האגן למעלה', 'מורידים לאט, בלי לנדנד את הרגליים'] },
+      woodchop: { n: 'חטיבת עצים בכבל (סיבוב גו)', held: 'handle', cable: [6, -20], props: '<path d="M6 -24V181"/>',
+        A: { H: [96, 40], N: [98, 54], P: [100, 104], K: [88, 142], F: [80, 180], K2: [112, 142], F2: [120, 180], E: [78, 40], W: [60, 30], E2: [80, 44], W2: [62, 34] },
+        B: { H: [104, 44], N: [102, 58], E: [122, 86], W: [140, 112], E2: [120, 90], W2: [138, 116] },
+        tips: ['עומדים בצד לכבל, רגליים ברוחב הכתפיים, הידיות גבוהות', 'מושכים באלכסון למטה לצד השני ומסובבים את הגו, הידיים כמעט ישרות', 'חוזרים לאט. עושים את כל הסטים לצד אחד ואז מחליפים צד'] },
       seatcalf: { n: 'תאומים בישיבה במכונה', held: 'pad', padAt: 'K', props: SEAT + '<rect x="126" y="176" width="28" height="5" rx="1"/>',
         A: st2({ K: [130, 132], F: [134, 176], T: [148, 176], E: [94, 108], W: [112, 128] }), B: { K: [130, 122], F: [134, 166] },
         tips: ['הכרית מונחת על הירכיים ממש מעל הברכיים', 'קצות האצבעות על המדרגה, עולים הכי גבוה שאפשר ועוצרים שנייה', 'יורדים לאט עד שהעקבים מתחת למדרגה ומרגישים מתיחה'] },
@@ -1609,7 +1617,7 @@ body.adm-lock { overflow: hidden; }
     kickback: [['glutes'], ['hamstrings']], abductor: [['abductors'], ['glutes']], adductor: [['adductors'], []],
     mcalf: [['calves'], []], seatcalf: [['calves'], []], calf: [['calves'], []],
     lunge: [['quads', 'glutes'], ['hamstrings', 'adductors']], bulgarian: [['quads', 'glutes'], ['hamstrings', 'adductors']],
-    hangraise: [['abs'], ['forearms']], cablecrunch: [['abs'], []], russian: [['obliques'], ['abs']], hipthrust: [['glutes'], ['hamstrings']], legraise: [['abs'], []], crunch: [['abs'], []],
+    hangraise: [['abs'], ['forearms']], captain: [['abs'], ['obliques']], woodchop: [['obliques'], ['abs', 'frontdelt']], cablecrunch: [['abs'], []], russian: [['obliques'], ['abs']], hipthrust: [['glutes'], ['hamstrings']], legraise: [['abs'], []], crunch: [['abs'], []],
     plank: [['abs', 'obliques'], ['frontdelt', 'lowback']], sideplank: [['obliques'], ['abs', 'abductors']], bicycle: [['obliques', 'abs'], []],
     treadmill: [['cardio'], ['glutes', 'calves', 'hamstrings']], bike: [['cardio'], ['quads', 'calves']],
     rower: [['cardio'], ['lats', 'midback', 'quads']], elliptical: [['cardio'], ['quads', 'glutes']],
@@ -1650,7 +1658,7 @@ body.adm-lock { overflow: hidden; }
       '<text x="50" y="213" text-anchor="middle">מלפנים</text><text x="160" y="213" text-anchor="middle">מאחור</text></svg>';
   }
   // where in the abs each exercise puts the emphasis
-  const FOCUS = { legraise: 'דגש על בטן תחתונה', hangraise: 'דגש על בטן תחתונה', crunch: 'דגש על בטן עליונה', plank: 'ליבה עמוקה: כל הבטן מסביב', sideplank: 'דגש על הצדדים (מותניים)', bicycle: 'צדדים + בטן עליונה ותחתונה', cablecrunch: 'דגש על בטן עליונה', russian: 'דגש על הצדדים (מותניים)' };
+  const FOCUS = { legraise: 'דגש על בטן תחתונה', captain: 'דגש על בטן תחתונה', woodchop: 'דגש על הצדדים (מותניים)', hangraise: 'דגש על בטן תחתונה', crunch: 'דגש על בטן עליונה', plank: 'ליבה עמוקה: כל הבטן מסביב', sideplank: 'דגש על הצדדים (מותניים)', bicycle: 'צדדים + בטן עליונה ותחתונה', cablecrunch: 'דגש על בטן עליונה', russian: 'דגש על הצדדים (מותניים)' };
   function musclesLine(key) { const [p, s] = worksOf(key); return p.map((m) => MUS[m]).join(' · ') + (FOCUS[key] ? ' · ' + FOCUS[key] : ''); }
   function muscleCounts(items) {
     const prim = {}, sec = {};
